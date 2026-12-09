@@ -77,7 +77,6 @@ class Crowdhandler
 		$this->plugin_name = 'crowdhandler';
 
 		$this->load_dependencies();
-		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
 	}
@@ -94,22 +93,6 @@ class Crowdhandler
 	private function load_dependencies()
 	{
 		$this->loader = new Crowdhandler_Loader();
-	}
-
-	/**
-	 * Define the locale for this plugin for internationalization.
-	 *
-	 * Uses the Crowdhandler_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
-	 *
-	 * @since    0.1.0
-	 * @access   private
-	 */
-	private function set_locale()
-	{
-		$plugin_i18n = new Crowdhandler_i18n();
-
-		$this->loader->add_action('plugins_loaded', $plugin_i18n, 'load_plugin_textdomain');
 	}
 
 	/**

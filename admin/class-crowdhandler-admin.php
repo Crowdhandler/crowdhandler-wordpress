@@ -133,16 +133,29 @@ class Crowdhandler_Admin
 
 		// check if the user have submitted the settings
 		// WordPress will add the "settings-updated" $_GET parameter to the url
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- options.php verified the nonce before redirecting here with this flag; it is only tested for presence and the index.php sync below reads the stored option, never the request.
 		if (isset($_GET['settings-updated'])) {
 			// add settings saved message with the class of "updated"
 			add_settings_error(
 				'crowdhandler_settings_messages',
 				'crowdhandler_settings_message',
-				__('Settings Saved', 'crowdhandler'),
+				__('Settings Saved', 'crowdhandler-virtual-waiting-room'),
 				'updated'
 			);
 
 			$this->handleIndexFilesOverrides();
+
+			// The override file carries its own copy of the settings. If it is
+			// installed but cannot be rewritten, it keeps running with the old
+			// copy, so say so rather than report a plain success.
+			if (file_exists(CROWDHANDLER_PLUGIN_INDEX_COPY_FILE_PATH) && !$this->isIndexFileWritable()) {
+				add_settings_error(
+					'crowdhandler_settings_messages',
+					'crowdhandler_settings_index_not_writable',
+					__('The main index.php file is not writable, so the index.php override could not be updated and may still be using the previous settings. Make index.php writable and save again.', 'crowdhandler-virtual-waiting-room'),
+					'warning'
+				);
+			}
 		}
 
 		// show error/update messages
@@ -175,14 +188,14 @@ class Crowdhandler_Admin
 
 		add_settings_section(
 			'crowdhandler_settings_section',
-			__('CrowdHandler Settings', 'crowdhandler'),
+			__('CrowdHandler Settings', 'crowdhandler-virtual-waiting-room'),
 			array($this, 'settings_section_callback'),
 			'crowdhandler'
 		);
 
         add_settings_field(
 			'crowdhandler_settings_field_public_key',
-			__('Public Key', 'crowdhandler'),
+			__('Public Key', 'crowdhandler-virtual-waiting-room'),
 			array($this, 'settings_field_public_key_callback'),
 			'crowdhandler',
 			'crowdhandler_settings_section',
@@ -194,7 +207,7 @@ class Crowdhandler_Admin
         
 		add_settings_field(
 			'crowdhandler_settings_field_override_index',
-			__('Override index.php', 'crowdhandler'),
+			__('Override index.php', 'crowdhandler-virtual-waiting-room'),
 			array($this, 'settings_field_override_index_callback'),
 			'crowdhandler',
 			'crowdhandler_settings_section',
@@ -206,7 +219,7 @@ class Crowdhandler_Admin
 
 		add_settings_field(
 			'crowdhandler_settings_field_is_enabled',
-			__('Enabled', 'crowdhandler'),
+			__('Enabled', 'crowdhandler-virtual-waiting-room'),
 			array($this, 'settings_field_is_enabled_callback'),
 			'crowdhandler',
 			'crowdhandler_settings_section',
@@ -272,7 +285,7 @@ class Crowdhandler_Admin
 			class="crowdhandler-input crowdhandler-input--textarea"
 		><?php echo isset($options[$args['label_for']]) ? esc_textarea($options[$args['label_for']]) : ''; ?></textarea>
 		<p class="description">
-			<?php esc_html_e( 'Your CrowdHandler API Public Key', 'crowdhandler' ); ?>. Find your <a target="_blank" href="https://admin.crowdhandler.com/account/api">key here</a>.
+			<?php esc_html_e( 'Your CrowdHandler API Public Key', 'crowdhandler-virtual-waiting-room' ); ?>. Find your <a target="_blank" href="https://admin.crowdhandler.com/account/api">key here</a>.
 		</p>
 		<?php
 	}
@@ -294,7 +307,7 @@ class Crowdhandler_Admin
 			class="crowdhandler-input"
 		>
 		<p class="description">
-			<?php esc_html_e( 'Activates CrowdHandler for this site', 'crowdhandler' ); ?>
+			<?php esc_html_e( 'Activates CrowdHandler for this site', 'crowdhandler-virtual-waiting-room' ); ?>
 		</p>
 		<?php
 	}
@@ -318,13 +331,25 @@ class Crowdhandler_Admin
 			class="crowdhandler-input"
 			<?php echo !$canOverrideIndexFile ? 'disabled' : ''; ?>
 		>
+		<?php
+		// Browsers do not submit a disabled checkbox, which would drop this
+		// setting on save while the override file stays in place. Carry the
+		// stored value in a hidden field so it survives until it can be changed.
+		if (!$canOverrideIndexFile && isset($options[$args['label_for']]) && $options[$args['label_for']] === 'on'):
+		?>
+			<input
+				type="hidden"
+				name="crowdhandler_settings[<?php echo esc_attr( $args['label_for'] ); ?>]"
+				value="on"
+			>
+		<?php endif; ?>
 		<?php if (!$canOverrideIndexFile): ?>
 			<p class="description">
-				<strong><?php esc_html_e('Main index.php file is not writable.', 'crowdhandler'); ?></strong>
+				<strong><?php esc_html_e('Main index.php file is not writable.', 'crowdhandler-virtual-waiting-room'); ?></strong>
 			</p>
 		<?php endif; ?>
 		<p class="description">
-			<?php esc_html_e('Recommended: Overriding index.php provides better performance and protection, by validating the user at the earliest opportunity.', 'crowdhandler'); ?>
+			<?php esc_html_e('Recommended: Overriding index.php provides better performance and protection, by validating the user at the earliest opportunity.', 'crowdhandler-virtual-waiting-room'); ?>
 		</p>
 		<?php
 	}
@@ -343,38 +368,59 @@ class Crowdhandler_Admin
 					isset($options['crowdhandler_settings_field_override_index']) &&
 					$options['crowdhandler_settings_field_override_index'] === 'on'
 			) {
-				$data = var_export(
-						array(
-								'plugin_path' => CROWDHANDLER_PLUGIN_BASE_PATH,
-								'options' => $options,
-						),
-						true
-				);
-
 				if (!$wp_filesystem->exists(CROWDHANDLER_PLUGIN_INDEX_COPY_FILE_PATH)) {
 					$wp_filesystem->move(CROWDHANDLER_PLUGIN_INDEX_FILE_PATH, CROWDHANDLER_PLUGIN_INDEX_COPY_FILE_PATH);
 				}
 
-				$wp_filesystem->put_contents(CROWDHANDLER_PLUGIN_INDEX_FILE_PATH, <<<PHP
-<?php
-
-\$config = {$data};
-
-require_once \$config['plugin_path'] . 'vendor/autoload.php';
-
-\$crowdHandlerGateKeeper = new CrowdHandlerGateKeeper(\$config['options']);
-\$crowdHandlerGateKeeper->checkRequest();
-
-include 'wp-index.php';
-
-\$crowdHandlerGateKeeper->recordPerformance(http_response_code());
-
-PHP
+				$wp_filesystem->put_contents(
+					CROWDHANDLER_PLUGIN_INDEX_FILE_PATH,
+					$this->buildIndexFileContents($options)
 				);
 			} elseif ($wp_filesystem->exists(CROWDHANDLER_PLUGIN_INDEX_COPY_FILE_PATH)) {
 				$wp_filesystem->move(CROWDHANDLER_PLUGIN_INDEX_COPY_FILE_PATH, CROWDHANDLER_PLUGIN_INDEX_FILE_PATH, true);
 			}
 		}
+	}
+
+	/**
+	 * Build the PHP source of the index.php override.
+	 *
+	 * The override runs before WordPress loads, so the settings are written
+	 * into it as a PHP literal rather than read from the database.
+	 *
+	 * @param array $options The stored crowdhandler_settings option.
+	 *
+	 * @return string
+	 */
+	private function buildIndexFileContents($options)
+	{
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- not debug output: var_export() generates the PHP literal that is written into the override file.
+		$config = var_export(
+			array(
+				'plugin_path' => CROWDHANDLER_PLUGIN_BASE_PATH,
+				'options' => $options,
+			),
+			true
+		);
+
+		return implode(
+			"\n",
+			array(
+				'<?php',
+				'',
+				'$config = ' . $config . ';',
+				'',
+				'require_once $config[\'plugin_path\'] . \'vendor/autoload.php\';',
+				'',
+				'$crowdHandlerGateKeeper = new CrowdHandlerGateKeeper($config[\'options\']);',
+				'$crowdHandlerGateKeeper->checkRequest();',
+				'',
+				'include \'wp-index.php\';',
+				'',
+				'$crowdHandlerGateKeeper->recordPerformance(http_response_code());',
+				'',
+			)
+		);
 	}
 
 	private function isIndexFileWritable()

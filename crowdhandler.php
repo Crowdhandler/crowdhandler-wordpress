@@ -16,13 +16,13 @@
  * Plugin Name:       CrowdHandler virtual waiting room
  * Plugin URI:        https://signup.crowdhandler.com/?utm_source=WordPress&utm_medium=Plugin_Dir
  * Description:       During periods of heavy traffic, our queue management solution helps safeguard your website from crashing and protects your sales.
- * Version:           1.1.15
+ * Version:           1.1.16
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            CROWDHANDLER LTD
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
- * Text Domain:       crowdhandler
+ * Text Domain:       crowdhandler-virtual-waiting-room
  * Domain Path:       /languages
  */
 
@@ -31,7 +31,7 @@ if (!defined('WPINC')) {
 	die;
 }
 
-require_once 'consts.php';
+require_once __DIR__ . '/consts.php';
 
 require_once CROWDHANDLER_PLUGIN_BASE_PATH . 'vendor/autoload.php';
 
@@ -40,13 +40,13 @@ require_once CROWDHANDLER_PLUGIN_BASE_PATH . 'vendor/autoload.php';
  * Start at version 0.1.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('CROWDHANDLER_VERSION', '1.1.15');
+define('CROWDHANDLER_VERSION', '1.1.16');
 
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-crowdhandler-activator.php
  */
-function activate_crowdhandler()
+function crowdhandler_activate()
 {
 	Crowdhandler_Activator::activate();
 }
@@ -55,13 +55,13 @@ function activate_crowdhandler()
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-crowdhandler-deactivator.php
  */
-function deactivate_crowdhandler()
+function crowdhandler_deactivate()
 {
 	Crowdhandler_Deactivator::deactivate();
 }
 
-register_activation_hook(__FILE__, 'activate_crowdhandler');
-register_deactivation_hook(__FILE__, 'deactivate_crowdhandler');
+register_activation_hook(__FILE__, 'crowdhandler_activate');
+register_deactivation_hook(__FILE__, 'crowdhandler_deactivate');
 
 /**
  * The core plugin class that is used to define internationalization,
@@ -78,10 +78,10 @@ require CROWDHANDLER_PLUGIN_BASE_PATH . 'includes/class-crowdhandler.php';
  *
  * @since    0.1.0
  */
-function run_crowdhandler()
+function crowdhandler_run()
 {
 	$plugin = new Crowdhandler();
 	$plugin->run();
 }
 
-run_crowdhandler();
+crowdhandler_run();
