@@ -52,8 +52,12 @@ class CrowdHandlerGateKeeper
 
 		// SERVER_ADDR is not populated by every SAPI (CLI, WP-Cron loopbacks and some
 		// FastCGI setups omit it), so read it defensively to avoid a PHP warning.
-		$serverAddress = isset($_SERVER["SERVER_ADDR"]) ? $_SERVER["SERVER_ADDR"] : null;
-		$isHostServer = $serverAddress !== null && $this->gateKeeper->ip === $serverAddress;
+		// This class also runs from the index.php override before WordPress has
+		// loaded, so wp_unslash() and sanitize_text_field() cannot be used here;
+		// the value is validated as an IP address with PHP's own filter instead.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- WordPress may not be loaded; a valid IP address contains nothing to unslash.
+		$serverAddress = isset($_SERVER['SERVER_ADDR']) ? filter_var($_SERVER['SERVER_ADDR'], FILTER_VALIDATE_IP) : false;
+		$isHostServer = $serverAddress !== false && $this->gateKeeper->ip === $serverAddress;
 
 		if (!$isHostServer) {
 			$this->gateKeeper->setFailTrust(true);

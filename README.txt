@@ -2,9 +2,9 @@
 Contributors: rickmutt
 Tags: waiting room, traffic management, queue management, ecommerce, CrowdHandler, 
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.15
+Stable tag: 1.1.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,15 @@ You can uninstall the plugin at any time to remove CrowdHandler from your site. 
 
 
 == Changelog ==
+= 1.1.16 =
+* Tested up to WordPress 7.2
+* Text domain now matches the plugin slug, so translations from translate.wordpress.org are loaded
+* Removed the manual load_plugin_textdomain() call, which WordPress has not needed since 4.6
+* The index.php override is now generated without heredoc syntax; the generated file is unchanged
+* SERVER_ADDR is validated as an IP address before it is used
+* Prefixed the remaining global function and variable names
+* consts.php is now loaded by absolute path, so the plugin no longer depends on the working directory
+* Fixed the Override index.php setting being dropped on save when index.php is not writable, and added a warning when the override could not be updated
 = 1.1.15 =
 * Tested up to WordPress 7.1
 * Fixed a PHP warning emitted on every front-end request when SERVER_ADDR is not set

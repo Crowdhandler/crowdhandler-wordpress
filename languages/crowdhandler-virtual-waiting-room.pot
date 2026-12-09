@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: CrowdHandler Wordpress Plugin\n"
-"POT-Creation-Date: 2021-02-19 13:49+0100\n"
+"POT-Creation-Date: 2026-12-03 12:00+0000\n"
 "PO-Revision-Date: 2021-02-18 12:15+0100\n"
 "Last-Translator: \n"
 "Language-Team: https://www.crowdhandler.com/\n"
@@ -33,42 +33,42 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-9: README.txt\n"
 "X-Poedit-SearchPathExcluded-10: .git\n"
 
-#: admin/class-crowdhandler-admin.php:141
+#: admin/class-crowdhandler-admin.php:142
 msgid "Settings Saved"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:171
-msgid "CrowdHandler™ Settings"
+#: admin/class-crowdhandler-admin.php:155
+msgid "The main index.php file is not writable, so the index.php override could not be updated and may still be using the previous settings. Make index.php writable and save again."
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:178
-msgid "Enabled"
+#: admin/class-crowdhandler-admin.php:191
+msgid "CrowdHandler Settings"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:190
-msgid "Override index.php"
-msgstr ""
-
-#: admin/class-crowdhandler-admin.php:202
+#: admin/class-crowdhandler-admin.php:198
 msgid "Public Key"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:216
-msgid "Page description."
+#: admin/class-crowdhandler-admin.php:210
+msgid "Override index.php"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:230
-msgid "Your CrowdHandler API Key"
+#: admin/class-crowdhandler-admin.php:222
+msgid "Enabled"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:247
-msgid "CrowdHandler will check every request when enabled"
+#: admin/class-crowdhandler-admin.php:288
+msgid "Your CrowdHandler API Public Key"
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:271
+#: admin/class-crowdhandler-admin.php:310
+msgid "Activates CrowdHandler for this site"
+msgstr ""
+
+#: admin/class-crowdhandler-admin.php:348
 msgid "Main index.php file is not writable."
 msgstr ""
 
-#: admin/class-crowdhandler-admin.php:275
-msgid "Overriding index provides better protection"
+#: admin/class-crowdhandler-admin.php:352
+msgid "Recommended: Overriding index.php provides better performance and protection, by validating the user at the earliest opportunity."
 msgstr ""

@@ -33,11 +33,11 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 check_ajax_referer('updates');
 
 
-require_once 'consts.php';
+require_once __DIR__ . '/consts.php';
 
 if (get_filesystem_method() === 'direct') {
-	$creds = request_filesystem_credentials(site_url() . '/wp-admin/', '', false, false, array());
-	if (!WP_Filesystem($creds)) {
+	$crowdhandler_creds = request_filesystem_credentials(site_url() . '/wp-admin/', '', false, false, array());
+	if (!WP_Filesystem($crowdhandler_creds)) {
 		return false;
 	}
 
